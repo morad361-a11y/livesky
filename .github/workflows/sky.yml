@@ -1,5 +1,7 @@
 name: Build LiveSky
 on: [workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -10,6 +12,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
       - run: unzip -o LiveSky.zip
-      - run: gradle assembleDebug
-      - uses: actions/upload-artifact@v4
-        with: { name: LiveSky-apk, path: app/build/outputs/apk/debug/app-debug.apk }
+      - run: gradle assembleRelease
+      - run: cp app/build/outputs/apk/release/app-release.apk LiveSky.apk
+      - run: gh release create "v${{ github.run_number }}" LiveSky.apk --title "LiveSky ${{ github.run_number }}" --notes "APK" --latest
+        env:
+          GH_TOKEN: ${{ github.token }}
